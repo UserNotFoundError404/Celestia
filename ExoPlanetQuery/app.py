@@ -10,8 +10,8 @@ import plotly.graph_objects as go
 
 # Page configuration
 st.set_page_config(
-    page_title="ExoPlanet AI Classifier",
-    page_icon="🪐",
+    page_title="Celestia",
+    page_icon="",
     layout="wide",
     initial_sidebar_state="expanded"
 )
@@ -29,7 +29,7 @@ if 'classifier' not in st.session_state:
     st.session_state.classifier = None
 
 # Title and description
-st.title("🪐 ExoPlanet AI Classifier")
+st.title("Celestia")
 st.markdown("""
 **Train AI/ML models on NASA's Kepler and TESS datasets to classify exoplanets by type**
 
@@ -55,7 +55,7 @@ data_loader, visualizer = init_components()
 
 # Data Loading & Overview Page
 if page == "Data Loading & Overview":
-    st.header("📊 Data Loading & Overview")
+    st.header(" Data Loading & Overview")
     
     col1, col2 = st.columns([2, 1])
     
@@ -80,14 +80,14 @@ if page == "Data Loading & Overview":
     with col2:
         st.subheader("Data Status")
         if st.session_state.data_loaded:
-            st.success("✅ Data loaded successfully")
+            st.success(" Data loaded successfully")
             if st.session_state.data is not None:
                 st.metric("Total Records", len(st.session_state.data))
                 st.metric("Features", len(st.session_state.data.columns))
         else:
-            st.warning("⚠️ No data loaded yet")
+            st.warning(" No data loaded yet")
     
-    if st.button("🚀 Load Data from NASA Archives", type="primary"):
+    if st.button(" Load Data from NASA Archives", type="primary"):
         if not data_sources:
             st.error("Please select at least one data source")
         else:
@@ -137,7 +137,7 @@ if page == "Data Loading & Overview":
                         status_text.text("Data processing complete!")
                         progress_bar.progress(1.0)
                         
-                        st.success(f"✅ Successfully loaded {len(combined_data)} exoplanet records!")
+                        st.success(f" Successfully loaded {len(combined_data)} exoplanet records!")
                         st.rerun()
                     else:
                         st.error("❌ Failed to load any data. Please check your connection and try again.")
@@ -148,7 +148,7 @@ if page == "Data Loading & Overview":
     
     # Display loaded data
     if st.session_state.data_loaded and st.session_state.data is not None:
-        st.subheader("📈 Dataset Overview")
+        st.subheader(" Dataset Overview")
         
         col1, col2, col3, col4 = st.columns(4)
         with col1:
@@ -167,7 +167,7 @@ if page == "Data Loading & Overview":
         
         # Data source distribution
         if 'data_source' in st.session_state.data.columns:
-            st.subheader("📊 Data Source Distribution")
+            st.subheader(" Data Source Distribution")
             source_counts = st.session_state.data['data_source'].value_counts()
             fig = px.pie(values=source_counts.values, names=source_counts.index, 
                         title="Records by Data Source")
@@ -175,10 +175,10 @@ if page == "Data Loading & Overview":
 
 # Model Training Page
 elif page == "Model Training":
-    st.header("🤖 Model Training")
+    st.header(" Model Training")
     
     if not st.session_state.data_loaded:
-        st.warning("⚠️ Please load data first from the 'Data Loading & Overview' page.")
+        st.warning(" Please load data first from the 'Data Loading & Overview' page.")
     else:
         st.subheader("Configure Model Training")
         
@@ -203,7 +203,7 @@ elif page == "Model Training":
                 ["Drop rows", "Fill with median", "Fill with mean"]
             )
         
-        if st.button("🚀 Train Models", type="primary"):
+        if st.button(" Train Models", type="primary"):
             if not selected_models:
                 st.error("Please select at least one model to train")
             else:
@@ -252,7 +252,7 @@ elif page == "Model Training":
                             st.success("✅ Models trained successfully!")
                             
                             # Display results
-                            st.subheader("📊 Training Results")
+                            st.subheader(" Training Results")
                             
                             results_df = pd.DataFrame({
                                 'Model': list(results.keys()),
@@ -266,7 +266,7 @@ elif page == "Model Training":
                             
                             # Best model
                             best_model = results_df.loc[results_df['Accuracy'].idxmax(), 'Model']
-                            st.success(f"🏆 Best performing model: {best_model}")
+                            st.success(f" Best performing model: {best_model}")
                             
                         else:
                             st.error("❌ Failed to train any models successfully")
@@ -276,14 +276,14 @@ elif page == "Model Training":
         
         # Model status
         if st.session_state.models_trained:
-            st.success("✅ Models are trained and ready for predictions!")
+            st.success(" Models are trained and ready for predictions!")
 
 # Classification Predictions Page
 elif page == "Classification Predictions":
-    st.header("🔮 Classification Predictions")
+    st.header(" Classification Predictions")
     
     if not st.session_state.models_trained:
-        st.warning("⚠️ Please train models first from the 'Model Training' page.")
+        st.warning(" Please train models first from the 'Model Training' page.")
     else:
         st.subheader("Upload Exoplanet Data for Classification")
         
@@ -305,7 +305,7 @@ elif page == "Classification Predictions":
         if uploaded_file is not None:
             try:
                 upload_df = pd.read_csv(uploaded_file)
-                st.success(f"✅ File uploaded successfully! {len(upload_df)} records found.")
+                st.success(f" File uploaded successfully! {len(upload_df)} records found.")
                 st.dataframe(upload_df.head())
                 
                 if st.button("🔍 Classify Uploaded Data"):
@@ -317,10 +317,10 @@ elif page == "Classification Predictions":
                                 predictions = st.session_state.classifier.predict_batch(upload_df)
                             
                             # Display results
-                            st.subheader("🎯 Classification Results")
+                            st.subheader(" Classification Results")
                             
                             if use_ensemble:
-                                st.info(f"🤖 Using Ensemble ({ensemble_method}) with {predictions.get('num_models', 'all')} models: {', '.join(predictions.get('models_used', []))}")
+                                st.info(f" Using Ensemble ({ensemble_method}) with {predictions.get('num_models', 'all')} models: {', '.join(predictions.get('models_used', []))}")
                             
                             results_df = upload_df.copy()
                             results_df['Predicted_Type'] = predictions['predictions']
@@ -331,7 +331,7 @@ elif page == "Classification Predictions":
                             # Download button for results
                             csv = results_df.to_csv(index=False)
                             st.download_button(
-                                label="📥 Download Classification Results (CSV)",
+                                label=" Download Classification Results (CSV)",
                                 data=csv,
                                 file_name="exoplanet_classifications.csv",
                                 mime="text/csv"
@@ -340,12 +340,12 @@ elif page == "Classification Predictions":
                             # Summary statistics
                             col1, col2 = st.columns(2)
                             with col1:
-                                st.subheader("📊 Prediction Summary")
+                                st.subheader(" Prediction Summary")
                                 pred_counts = pd.Series(predictions['predictions']).value_counts()
                                 st.dataframe(pred_counts)
                             
                             with col2:
-                                st.subheader("🎯 Confidence Distribution")
+                                st.subheader(" Confidence Distribution")
                                 fig = px.histogram(predictions['confidence'], 
                                                  title="Prediction Confidence Distribution")
                                 st.plotly_chart(fig)
@@ -402,19 +402,19 @@ elif page == "Classification Predictions":
                         col1, col2, col3 = st.columns(3)
                         
                         with col1:
-                            st.metric("🪐 Predicted Type", prediction['prediction'])
+                            st.metric(" Predicted Type", prediction['prediction'])
                         with col2:
                             confidence_pct = f"{prediction['confidence']:.1%}"
-                            st.metric("🎯 Confidence", confidence_pct)
+                            st.metric(" Confidence", confidence_pct)
                         with col3:
-                            st.metric("🤖 Model Used", prediction['model_used'])
+                            st.metric(" Model Used", prediction['model_used'])
                         
                         # Additional insights
-                        st.subheader("🔬 Classification Insights")
+                        st.subheader(" Classification Insights")
                         st.info(f"This exoplanet is classified as **{prediction['prediction']}** with {confidence_pct} confidence.")
                         
                         if 'feature_importance' in prediction:
-                            st.subheader("📊 Feature Importance")
+                            st.subheader(" Feature Importance")
                             importance_df = pd.DataFrame({
                                 'Feature': list(prediction['feature_importance'].keys()),
                                 'Importance': list(prediction['feature_importance'].values())
@@ -429,14 +429,14 @@ elif page == "Classification Predictions":
 
 # Data Visualization Page
 elif page == "Data Visualization":
-    st.header("📊 Data Visualization")
+    st.header(" Data Visualization")
     
     if not st.session_state.data_loaded:
         st.warning("⚠️ Please load data first from the 'Data Loading & Overview' page.")
     else:
         data = st.session_state.data
         
-        st.subheader("🌟 Dataset Statistics Dashboard")
+        st.subheader(" Dataset Statistics Dashboard")
         
         # Create visualizations
         col1, col2 = st.columns(2)
@@ -444,54 +444,54 @@ elif page == "Data Visualization":
         with col1:
             # Planet radius distribution
             if 'pl_rade' in data.columns:
-                st.subheader("🪐 Planet Radius Distribution")
+                st.subheader(" Planet Radius Distribution")
                 fig = visualizer.create_feature_distribution(data, 'pl_rade', 'Planet Radius (Earth Radii)')
                 st.plotly_chart(fig)
             
             # Orbital period distribution
             if 'pl_orbper' in data.columns:
-                st.subheader("🔄 Orbital Period Distribution")
+                st.subheader(" Orbital Period Distribution")
                 fig = visualizer.create_feature_distribution(data, 'pl_orbper', 'Orbital Period (days)')
                 st.plotly_chart(fig)
         
         with col2:
             # Planet mass distribution
             if 'pl_masse' in data.columns:
-                st.subheader("⚖️ Planet Mass Distribution")
+                st.subheader(" Planet Mass Distribution")
                 fig = visualizer.create_feature_distribution(data, 'pl_masse', 'Planet Mass (Earth Masses)')
                 st.plotly_chart(fig)
             
             # Equilibrium temperature distribution
             if 'pl_eqt' in data.columns:
-                st.subheader("🌡️ Temperature Distribution")
+                st.subheader(" Temperature Distribution")
                 fig = visualizer.create_feature_distribution(data, 'pl_eqt', 'Equilibrium Temperature (K)')
                 st.plotly_chart(fig)
         
         # Planet type distribution (if available)
         if 'exoplanet_type' in data.columns:
-            st.subheader("🏷️ Exoplanet Type Distribution")
+            st.subheader(" Exoplanet Type Distribution")
             fig = visualizer.create_planet_type_distribution(data)
             st.plotly_chart(fig)
         
         # Correlation heatmap
-        st.subheader("🔥 Feature Correlation Heatmap")
+        st.subheader(" Feature Correlation Heatmap")
         fig = visualizer.create_correlation_heatmap(data)
         st.plotly_chart(fig)
         
         # Mass vs Radius scatter plot
         if 'pl_rade' in data.columns and 'pl_masse' in data.columns:
-            st.subheader("📈 Mass vs Radius Relationship")
+            st.subheader(" Mass vs Radius Relationship")
             fig = visualizer.create_mass_radius_plot(data)
             st.plotly_chart(fig)
 
 # Model Performance Page
 elif page == "Model Performance":
-    st.header("📈 Model Performance")
+    st.header(" Model Performance")
     
     if not st.session_state.models_trained:
         st.warning("⚠️ Please train models first from the 'Model Training' page.")
     else:
-        st.subheader("🎯 Model Performance Metrics")
+        st.subheader(" Model Performance Metrics")
         
         models = st.session_state.models
         
@@ -501,7 +501,7 @@ elif page == "Model Performance":
             
             if performance_data:
                 # Performance metrics table
-                st.subheader("📊 Performance Summary")
+                st.subheader(" Performance Summary")
                 
                 metrics_df = pd.DataFrame({
                     'Model': list(performance_data.keys()),
@@ -519,7 +519,7 @@ elif page == "Model Performance":
                 st.plotly_chart(fig)
                 
                 # Confusion matrices
-                st.subheader("🎯 Confusion Matrices")
+                st.subheader(" Confusion Matrices")
                 
                 selected_model = st.selectbox("Select model for detailed analysis:", 
                                             list(performance_data.keys()))
@@ -531,17 +531,17 @@ elif page == "Model Performance":
                 
                 # Feature importance (if available)
                 if 'feature_importance' in performance_data[selected_model]:
-                    st.subheader("🔍 Feature Importance")
+                    st.subheader(" Feature Importance")
                     importance_data = performance_data[selected_model]['feature_importance']
                     fig = visualizer.create_feature_importance_plot(importance_data, selected_model)
                     st.plotly_chart(fig)
                 
                 # Model comparison recommendations
-                st.subheader("💡 Recommendations")
+                st.subheader(" Recommendations")
                 best_model = metrics_df.loc[metrics_df['Accuracy'].idxmax(), 'Model']
                 best_accuracy = metrics_df['Accuracy'].max()
                 
-                st.success(f"🏆 **Best Overall Model**: {best_model} (Accuracy: {best_accuracy:.3f})")
+                st.success(f" **Best Overall Model**: {best_model} (Accuracy: {best_accuracy:.3f})")
                 
                 # Additional insights
                 st.info("""
@@ -560,7 +560,7 @@ elif page == "Model Performance":
 
 # Model Comparison Page
 elif page == "Model Comparison":
-    st.header("⚖️ Model Comparison & Benchmarking")
+    st.header(" Model Comparison & Benchmarking")
     
     if not st.session_state.models_trained:
         st.warning("⚠️ Please train models first from the 'Model Training' page.")
@@ -573,7 +573,7 @@ elif page == "Model Comparison":
             
             if performance_data:
                 # Create comprehensive comparison table
-                st.subheader("📊 Detailed Performance Metrics")
+                st.subheader(" Detailed Performance Metrics")
                 
                 metrics_df = pd.DataFrame({
                     'Model': list(performance_data.keys()),
@@ -593,7 +593,7 @@ elif page == "Model Comparison":
                 col1, col2 = st.columns(2)
                 
                 with col1:
-                    st.subheader("📈 Accuracy Comparison")
+                    st.subheader(" Accuracy Comparison")
                     fig = px.bar(metrics_df, x='Model', y='Accuracy', 
                                 title="Model Accuracy Comparison",
                                 color='Accuracy',
@@ -602,7 +602,7 @@ elif page == "Model Comparison":
                     st.plotly_chart(fig, use_container_width=True)
                 
                 with col2:
-                    st.subheader("🎯 F1-Score Comparison")
+                    st.subheader(" F1-Score Comparison")
                     fig = px.bar(metrics_df, x='Model', y='F1-Score',
                                 title="F1-Score Comparison",
                                 color='F1-Score',
@@ -642,27 +642,27 @@ elif page == "Model Comparison":
                 st.plotly_chart(fig, use_container_width=True)
                 
                 # Statistical comparison
-                st.subheader("📊 Statistical Summary")
+                st.subheader(" Statistical Summary")
                 
                 col1, col2, col3 = st.columns(3)
                 
                 with col1:
                     best_accuracy_model = metrics_df.loc[metrics_df['Accuracy'].idxmax(), 'Model']
-                    st.metric("🏆 Best Accuracy", best_accuracy_model, 
+                    st.metric(" Best Accuracy", best_accuracy_model, 
                              f"{metrics_df['Accuracy'].max():.3f}")
                 
                 with col2:
                     best_f1_model = metrics_df.loc[metrics_df['F1-Score'].idxmax(), 'Model']
-                    st.metric("🎯 Best F1-Score", best_f1_model,
+                    st.metric(" Best F1-Score", best_f1_model,
                              f"{metrics_df['F1-Score'].max():.3f}")
                 
                 with col3:
                     most_stable_model = metrics_df.loc[metrics_df['CV Std'].idxmin(), 'Model']
-                    st.metric("⚡ Most Stable", most_stable_model,
+                    st.metric(" Most Stable", most_stable_model,
                              f"σ={metrics_df['CV Std'].min():.3f}")
                 
                 # Recommendations
-                st.subheader("💡 Model Selection Recommendations")
+                st.subheader(" Model Selection Recommendations")
                 
                 best_model = metrics_df.loc[metrics_df['Accuracy'].idxmax(), 'Model']
                 best_accuracy = metrics_df['Accuracy'].max()
@@ -684,7 +684,7 @@ elif page == "Model Comparison":
                 """)
                 
                 # Pairwise comparison
-                st.subheader("🔄 Pairwise Model Comparison")
+                st.subheader(" Pairwise Model Comparison")
                 
                 col1, col2 = st.columns(2)
                 with col1:
